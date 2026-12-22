@@ -1,0 +1,181 @@
+{
+  "company": "Northline Studio",
+  "timezone": "America/Toronto",
+  "calendar": [
+    {
+      "id": "evt_001",
+      "title": "Discovery call - Apex Logistics",
+      "date_offset_days": 0,
+      "start": "09:30",
+      "end": "10:00",
+      "attendees": ["you@northline.studio", "maria@apexlogistics.com"],
+      "needs_prep": true,
+      "prep_notes": "Review their warehouse expansion brief and last proposal."
+    },
+    {
+      "id": "evt_002",
+      "title": "Weekly ops standup",
+      "date_offset_days": 0,
+      "start": "11:00",
+      "end": "11:30",
+      "attendees": ["you@northline.studio", "ops@northline.studio"],
+      "needs_prep": false,
+      "prep_notes": ""
+    },
+    {
+      "id": "evt_003",
+      "title": "Invoice review with finance",
+      "date_offset_days": 0,
+      "start": "15:00",
+      "end": "15:45",
+      "attendees": ["you@northline.studio", "finance@northline.studio"],
+      "needs_prep": true,
+      "prep_notes": "Pull overdue AR aging before the call."
+    },
+    {
+      "id": "evt_004",
+      "title": "Candidate interview - Ops Coordinator",
+      "date_offset_days": 1,
+      "start": "14:00",
+      "end": "14:45",
+      "attendees": ["you@northline.studio", "hiring@northline.studio"],
+      "needs_prep": true,
+      "prep_notes": "Scorecard + role brief in Notion."
+    }
+  ],
+  "leads": [
+    {
+      "id": "lead_101",
+      "name": "Apex Logistics",
+      "contact": "Maria Chen",
+      "email": "maria@apexlogistics.com",
+      "stage": "warm",
+      "last_touch_days_ago": 6,
+      "value_usd": 18000,
+      "next_action": "Send revised proposal after discovery call"
+    },
+    {
+      "id": "lead_102",
+      "name": "BrightPath Clinics",
+      "contact": "Omar Reid",
+      "email": "omar@brightpath.clinic",
+      "stage": "warm",
+      "last_touch_days_ago": 9,
+      "value_usd": 9500,
+      "next_action": "Follow up on demo recording"
+    },
+    {
+      "id": "lead_103",
+      "name": "Cedar Retail Group",
+      "contact": "Priya Nair",
+      "email": "priya@cedarretail.com",
+      "stage": "hot",
+      "last_touch_days_ago": 2,
+      "value_usd": 42000,
+      "next_action": "Schedule security review"
+    },
+    {
+      "id": "lead_104",
+      "name": "Harbor Books",
+      "contact": "Sam Ortiz",
+      "email": "sam@harborbooks.com",
+      "stage": "cold",
+      "last_touch_days_ago": 21,
+      "value_usd": 3200,
+      "next_action": "Re-qualify interest"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "inv_501",
+      "client": "BrightPath Clinics",
+      "amount_usd": 4200,
+      "due_date_offset_days": -12,
+      "status": "overdue",
+      "contact_email": "omar@brightpath.clinic"
+    },
+    {
+      "id": "inv_502",
+      "client": "Harbor Books",
+      "amount_usd": 980,
+      "due_date_offset_days": -5,
+      "status": "overdue",
+      "contact_email": "sam@harborbooks.com"
+    },
+    {
+      "id": "inv_503",
+      "client": "Cedar Retail Group",
+      "amount_usd": 12500,
+      "due_date_offset_days": 8,
+      "status": "open",
+      "contact_email": "priya@cedarretail.com"
+    },
+    {
+      "id": "inv_504",
+      "client": "Apex Logistics",
+      "amount_usd": 2600,
+      "due_date_offset_days": -1,
+      "status": "overdue",
+      "contact_email": "maria@apexlogistics.com"
+    }
+  ],
+  "payroll": [
+    {
+      "employee": "Jordan Lee",
+      "role": "Ops Coordinator",
+      "status": "missing_bank_details",
+      "timesheet_submitted": true,
+      "pay_period": "current"
+    },
+    {
+      "employee": "Alex Kim",
+      "role": "Account Manager",
+      "status": "ready",
+      "timesheet_submitted": true,
+      "pay_period": "current"
+    },
+    {
+      "employee": "Riley Gomez",
+      "role": "Designer",
+      "status": "timesheet_missing",
+      "timesheet_submitted": false,
+      "pay_period": "current"
+    }
+  ],
+  "inbox": [
+    {
+      "id": "mail_01",
+      "from": "omar@brightpath.clinic",
+      "subject": "Re: Invoice #501",
+      "snippet": "Can we split the overdue balance across two payments?",
+      "received_hours_ago": 3,
+      "unread": true
+    },
+    {
+      "id": "mail_02",
+      "from": "hiring@northline.studio",
+      "subject": "New hire start - Taylor Brooks (Monday)",
+      "snippet": "Please kick off onboarding checklist for Taylor starting Monday.",
+      "received_hours_ago": 5,
+      "unread": true
+    },
+    {
+      "id": "mail_03",
+      "from": "finance@northline.studio",
+      "subject": "Payroll freeze reminder",
+      "snippet": "Approve timesheets by Thursday noon.",
+      "received_hours_ago": 26,
+      "unread": false
+    }
+  ],
+  "onboarding_template": [
+    "Send welcome email + first-week schedule",
+    "Create Google Workspace account",
+    "Add to Slack + relevant channels",
+    "Collect payroll / bank details in Gusto",
+    "Assign laptop + access checklist",
+    "Schedule kickoff with manager",
+    "Share handbook + benefits overview",
+    "Book 30-day check-in"
+  ]
+}

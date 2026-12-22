@@ -1,0 +1,36 @@
+# Secrets and local environment values
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+secrets.toml
+.streamlit/secrets.toml
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local databases and caches
+*.db
+*.sqlite
+*.sqlite3
+.cache/
+models/
+
+# OS and logs
+.DS_Store
+*.log
