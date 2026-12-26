@@ -1,10 +1,14 @@
 -- RAG Chatbot POC schema for Supabase + pgvector
--- Run this once in the Supabase SQL Editor (Dashboard → SQL → New query)
+-- Run this once in the Supabase SQL Editor (Dashboard -> SQL -> New query)
+--
+-- documents: one row per uploaded file
+-- chunks:    extracted text plus a 384-dim embedding
+-- match_chunks: nearest-neighbor search used at question time
 
--- Enable pgvector
+-- pgvector adds the vector type and distance operators such as <=>
 create extension if not exists vector;
 
--- Uploaded documents (one active doc per demo session is fine)
+-- Uploaded documents (this demo keeps one active doc at a time)
 create table if not exists documents (
   id uuid primary key default gen_random_uuid(),
   filename text not null,
@@ -14,6 +18,7 @@ create table if not exists documents (
 -- Text chunks with embeddings (all-MiniLM-L6-v2 = 384 dims)
 create table if not exists chunks (
   id uuid primary key default gen_random_uuid(),
+  -- Deleting a document also deletes its chunks
   document_id uuid not null references documents (id) on delete cascade,
   content text not null,
   chunk_index int not null,
@@ -23,12 +28,13 @@ create table if not exists chunks (
 
 create index if not exists chunks_document_id_idx on chunks (document_id);
 
--- Cosine similarity index (HNSW works well on small free-tier demo volumes)
+-- HNSW speeds cosine search. Fine for a small free-tier demo.
 create index if not exists chunks_embedding_idx
   on chunks
   using hnsw (embedding vector_cosine_ops);
 
--- Similarity search RPC used by the app
+-- Similarity search RPC used by the app.
+-- cosine distance is <=> ; similarity returned here is 1 - distance.
 create or replace function match_chunks (
   query_embedding vector(384),
   match_count int default 5,
@@ -51,6 +57,7 @@ as $$
     c.chunk_index,
     1 - (c.embedding <=> query_embedding) as similarity
   from chunks c
+  -- When a document id is passed, ignore every other file's chunks
   where filter_document_id is null or c.document_id = filter_document_id
   order by c.embedding <=> query_embedding
   limit greatest(match_count, 1);

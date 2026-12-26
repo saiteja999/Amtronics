@@ -1,4 +1,9 @@
-"""Supabase client helpers for document + chunk storage and vector search."""
+"""
+Legacy Streamlit database helpers.
+
+The current app uses server/db.mjs. This file talks to the same Supabase tables:
+documents, chunks, and the match_chunks RPC.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +14,7 @@ from supabase import Client, create_client
 
 
 def get_supabase_client() -> Client:
+    """Build a client from SUPABASE_URL and SUPABASE_KEY."""
     url = os.getenv("SUPABASE_URL", "").strip()
     key = os.getenv("SUPABASE_KEY", "").strip()
     if not url or not key:
@@ -19,6 +25,7 @@ def get_supabase_client() -> Client:
 
 
 def create_document(client: Client, filename: str) -> str:
+    """Insert a documents row and return its uuid."""
     result = (
         client.table("documents")
         .insert({"filename": filename})
@@ -66,6 +73,7 @@ def match_chunks(
     match_count: int = 5,
     document_id: str | None = None,
 ) -> list[dict[str, Any]]:
+    """Call the match_chunks RPC to find nearest chunk embeddings."""
     params: dict[str, Any] = {
         "query_embedding": query_embedding,
         "match_count": match_count,

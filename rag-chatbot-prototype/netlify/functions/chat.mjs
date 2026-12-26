@@ -1,3 +1,8 @@
+/**
+ * Netlify function for POST /api/chat (via the redirect in netlify.toml).
+ * Same job as the local Vite middleware: retrieve chunks and ask Groq.
+ */
+
 import { answerQuestion } from "../../server/rag.mjs";
 
 const cors = {

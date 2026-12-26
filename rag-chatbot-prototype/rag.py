@@ -1,4 +1,12 @@
-"""Chunking, local embeddings, storage, retrieval, and Groq answer generation."""
+"""
+Legacy Streamlit RAG pipeline.
+
+The current app uses server/rag.mjs, server/embed.mjs, and server/db.mjs.
+This file is kept so you can still read the same flow in Python.
+
+Ingest: extract text -> chunk -> embed -> store
+Ask:    embed question -> retrieve chunks -> Groq answers from those chunks only
+"""
 
 from __future__ import annotations
 
@@ -15,12 +23,14 @@ from sentence_transformers import SentenceTransformer
 import db
 
 EMBED_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+# Same chunk / retrieval defaults as the Node version
 CHUNK_SIZE = 700
 CHUNK_OVERLAP = 120
 TOP_K = 5
 # llama-3.3-70b-versatile was shut down for free/developer tiers (Aug 2026)
 GROQ_MODEL = "openai/gpt-oss-20b"
 
+# Grounding rule: answer only from retrieved document text.
 SYSTEM_PROMPT = (
     "You are a helpful document assistant. Answer the user's question using ONLY "
     "the provided context from the uploaded document. If the answer is not in the "
@@ -31,10 +41,12 @@ SYSTEM_PROMPT = (
 
 @lru_cache(maxsize=1)
 def get_embedder() -> SentenceTransformer:
+    """Load the embedding model once and reuse it."""
     return SentenceTransformer(EMBED_MODEL_NAME)
 
 
 def extract_text_from_upload(filename: str, file_bytes: bytes) -> str:
+    """Turn a PDF or TXT upload into plain text. Scanned PDFs need OCR, which this demo lacks."""
     lower = filename.lower()
     if lower.endswith(".pdf"):
         reader = PdfReader(io.BytesIO(file_bytes))
@@ -49,6 +61,7 @@ def extract_text_from_upload(filename: str, file_bytes: bytes) -> str:
 
 
 def chunk_text(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
+    """Split cleaned text into overlapping windows so retrieval can stay local."""
     cleaned = re.sub(r"\s+", " ", text).strip()
     if not cleaned:
         return []
@@ -64,11 +77,13 @@ def chunk_text(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVE
             chunks.append(chunk)
         if end >= len(cleaned):
             break
+        # Step back by overlap so a sentence on the boundary is kept in both chunks.
         start = max(0, end - overlap)
     return chunks
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:
+    """Return one normalized 384-dim vector per string."""
     model = get_embedder()
     vectors = model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
     return [v.tolist() for v in vectors]
@@ -114,6 +129,7 @@ def ingest_document(filename: str, file_bytes: bytes, previous_document_id: str 
 
 
 def retrieve_context(question: str, document_id: str, top_k: int = TOP_K) -> list[dict[str, Any]]:
+    """Embed the question and return the nearest chunks for this document."""
     query_embedding = embed_texts([question])[0]
     client = db.get_supabase_client()
     return db.match_chunks(
@@ -125,6 +141,7 @@ def retrieve_context(question: str, document_id: str, top_k: int = TOP_K) -> lis
 
 
 def build_context_block(matches: list[dict[str, Any]]) -> str:
+    """Format retrieved chunks as a labeled context block for the prompt."""
     if not matches:
         return ""
     parts = []
@@ -139,6 +156,7 @@ def build_context_block(matches: list[dict[str, Any]]) -> str:
 
 
 def answer_question(question: str, document_id: str) -> dict[str, Any]:
+    """Retrieve context, then ask Groq to answer using only that context."""
     api_key = os.getenv("GROQ_API_KEY", "").strip()
     if not api_key:
         raise ValueError("Missing GROQ_API_KEY. Copy .env.example to .env and add your Groq key.")

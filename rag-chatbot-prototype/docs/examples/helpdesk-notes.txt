@@ -1,0 +1,22 @@
+Company Help Desk Notes
+
+Password reset
+If you forgot your password, open the login page and choose Forgot password. Enter the work email on the account. The system sends a reset link to that inbox.
+
+Account lock
+After five failed sign-in attempts, the account is locked for 15 minutes. A lock is not the same as a forgotten password. Wait for the lock to expire, or ask IT to unlock the account.
+
+Cafeteria
+The cafeteria is open from 8:00am to 6:00pm on weekdays. Hot lunch is served until 2:00pm. Weekend hours are posted on the kitchen door.
+
+Reset email
+The password reset email usually arrives within two minutes. If it does not arrive, check the spam folder. The reset link expires after 30 minutes.
+
+Parking
+Employee parking is in Lot B behind the building. Visitor parking is in Lot A near the front entrance. Overnight parking needs a manager note.
+
+After reset
+After a password reset, sign in with the new password. If two-factor authentication is enabled, approve the prompt on your phone. Old reset links stop working once a new password is saved.
+
+Holidays
+The office is closed on public holidays listed in the HR calendar. Holiday pay rules are in the employee handbook. Facilities posts any extra closure dates by email.

@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "description": "Document Q&A RAG demo: React UI, local embeddings, Supabase pgvector, Groq answers.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

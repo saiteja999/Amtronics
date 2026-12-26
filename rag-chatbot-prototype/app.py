@@ -1,4 +1,9 @@
-"""Streamlit RAG chatbot - upload a PDF/TXT and ask questions grounded in that document."""
+"""
+Legacy Streamlit UI for the RAG demo.
+
+The current UI is React in src/App.jsx. This file still shows the same flow:
+upload a PDF/TXT, ingest it, then ask questions grounded in that document.
+"""
 
 from __future__ import annotations
 
@@ -17,7 +22,7 @@ st.set_page_config(
     layout="centered",
 )
 
-# ---- session state ----
+# Session state keeps the active document and chat between Streamlit reruns.
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "document_id" not in st.session_state:
@@ -29,6 +34,7 @@ if "chunk_count" not in st.session_state:
 
 
 def env_ready() -> tuple[bool, list[str]]:
+    """Return whether Groq and Supabase keys are present."""
     missing = []
     if not os.getenv("GROQ_API_KEY", "").strip():
         missing.append("GROQ_API_KEY")
@@ -50,7 +56,7 @@ def clear_document() -> None:
     clear_chat()
 
 
-# ---- sidebar ----
+# ---- sidebar: upload and document controls ----
 with st.sidebar:
     st.title("Document Q&A")
     st.caption("Upload a PDF or TXT, then ask questions about it.")
@@ -71,6 +77,7 @@ with st.sidebar:
 
     if uploaded is not None and ready:
         if st.button("Process document", type="primary", use_container_width=True):
+            # Ingest: extract, chunk, embed, store
             with st.spinner("Chunking + embedding (first run may download the model)..."):
                 try:
                     result = rag.ingest_document(
@@ -124,7 +131,7 @@ research papers, and internal knowledge bases.
         )
 
 
-# ---- main chat ----
+# ---- main chat: retrieve + generate ----
 st.header("Ask your document")
 st.write(
     "Upload a PDF or TXT in the sidebar, process it, then chat. "

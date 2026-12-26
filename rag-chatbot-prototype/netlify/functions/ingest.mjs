@@ -1,3 +1,8 @@
+/**
+ * Netlify function for POST /api/ingest (via the redirect in netlify.toml).
+ * Same job as the local Vite middleware: parse the upload and run ingestDocument.
+ */
+
 import { ingestDocument } from "../../server/rag.mjs";
 
 const cors = {
@@ -7,6 +12,7 @@ const cors = {
 };
 
 export async function handler(event) {
+  // Browsers send OPTIONS first for some cross-origin posts.
   if (event.httpMethod === "OPTIONS") {
     return { statusCode: 204, headers: cors, body: "" };
   }

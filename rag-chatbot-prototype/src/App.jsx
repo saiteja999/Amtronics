@@ -2,11 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+/**
+ * Read the selected file in the browser and return only the base64 payload.
+ * The server expects base64 because JSON cannot carry raw PDF bytes cleanly.
+ */
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       const result = String(reader.result || "");
+      // FileReader returns a data URL like "data:application/pdf;base64,...."
       const base64 = result.includes(",") ? result.split(",")[1] : result;
       resolve(base64);
     };
@@ -15,6 +20,10 @@ function fileToBase64(file) {
   });
 }
 
+/**
+ * Show the chunks that retrieval returned for one answer.
+ * This is the "R" in RAG: the human can see which passages were used.
+ */
 function Sources({ sources }) {
   if (!sources?.length) return null;
   return (
@@ -33,6 +42,7 @@ function Sources({ sources }) {
   );
 }
 
+/** Pitch modal for production features beyond this demo. */
 function KnowMoreModal({ open, onClose }) {
   if (!open) return null;
   return (
@@ -72,8 +82,11 @@ function KnowMoreModal({ open, onClose }) {
 }
 
 export default function App() {
+  // File picker value. Not sent until the user clicks Process document.
   const [file, setFile] = useState(null);
+  // Result of a successful ingest: document_id, filename, chunk_count.
   const [doc, setDoc] = useState(null);
+  // Chat history for this browser session only.
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [ingesting, setIngesting] = useState(false);
@@ -82,10 +95,15 @@ export default function App() {
   const [knowMoreOpen, setKnowMoreOpen] = useState(false);
   const bottomRef = useRef(null);
 
+  // Keep the latest message in view as the conversation grows.
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
+  /**
+   * INGEST: upload -> extract -> chunk -> embed -> store.
+   * The browser never talks to Groq or Supabase. It only posts to /api/ingest.
+   */
   async function processDocument() {
     if (!file || ingesting) return;
     setIngesting(true);
@@ -98,12 +116,14 @@ export default function App() {
         body: JSON.stringify({
           filename: file.name,
           base64,
+          // If a document is already loaded, the server deletes it first.
           previous_document_id: doc?.document_id || null,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Ingest failed");
       setDoc(data);
+      // A new document means a new knowledge base, so wipe the old chat.
       setMessages([]);
     } catch (err) {
       setErrorBanner(err.message || "Ingest failed");
@@ -112,12 +132,16 @@ export default function App() {
     }
   }
 
+  /**
+   * ASK: embed the question, retrieve nearest chunks, generate from those chunks only.
+   */
   async function sendMessage(raw) {
     const text = (raw ?? input).trim();
     if (!text || loading || !doc?.document_id) return;
 
     setInput("");
     setErrorBanner("");
+    // Show the user message immediately, then wait for the model.
     setMessages((prev) => [...prev, { role: "user", content: text }]);
     setLoading(true);
 
@@ -138,6 +162,7 @@ export default function App() {
         {
           role: "assistant",
           content: data.answer,
+          // Keep retrieved chunks so Sources can display them under the answer.
           sources: data.sources || [],
         },
       ]);
@@ -158,6 +183,7 @@ export default function App() {
     setErrorBanner("");
   }
 
+  // Clears the UI session only. The next Process document still replaces storage.
   function clearDoc() {
     setDoc(null);
     setFile(null);
@@ -257,6 +283,7 @@ export default function App() {
               className={`msg ${m.role}${m.error ? " error" : ""}`}
             >
               <div className={`bubble${m.role === "assistant" ? " md" : ""}`}>
+                {/* Assistant replies may contain markdown (lists, bold, tables). */}
                 {m.role === "assistant" ? (
                   <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
                 ) : (
@@ -310,6 +337,7 @@ export default function App() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
+                // Enter sends. Shift+Enter keeps a newline.
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
                   sendMessage();

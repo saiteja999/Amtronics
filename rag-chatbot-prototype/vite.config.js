@@ -1,18 +1,30 @@
+/**
+ * Local development server.
+ *
+ * Vite serves the React app on port 5174.
+ * This file also mounts /api/ingest and /api/chat so `npm run dev` does not
+ * need a separate Express process. On Netlify, the same routes are handled
+ * by netlify/functions instead.
+ */
+
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { answerQuestion, ingestDocument } from "./server/rag.mjs";
 
+/** Read a Node request body and parse it as JSON. */
 async function readJson(req) {
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
   return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
 }
 
+/** Vite plugin that turns the dev server into a tiny RAG API. */
 function apiPlugin() {
   return {
     name: "rag-api",
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
+        // Anything that is not /api/* continues to the normal Vite static server.
         if (!req.url?.startsWith("/api/")) return next();
 
         if (req.method === "OPTIONS") {
@@ -57,6 +69,7 @@ function apiPlugin() {
 }
 
 export default defineConfig(({ mode }) => {
+  // Load .env into process.env so server/rag.mjs can read GROQ and Supabase keys.
   const env = loadEnv(mode, process.cwd(), "");
   for (const key of ["GROQ_API_KEY", "SUPABASE_URL", "SUPABASE_KEY"]) {
     if (env[key]) process.env[key] = env[key];

@@ -1,3 +1,4 @@
+/* Theme tokens for the Document Q&A UI. RAG logic lives in src/App.jsx and server/. */
 :root {
   --ink: #17131f;
   --ink-soft: #564b5f;

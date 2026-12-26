@@ -1,3 +1,5 @@
+# Production deploy settings for the React RAG app.
+
 [build]
   command = "npm run build"
   publish = "dist"
@@ -8,6 +10,7 @@
   # Embedding model load + ingest can exceed the free 10s default
   timeout = 26
 
+# The React app posts to /api/*. Netlify sends those calls to the functions.
 [[redirects]]
   from = "/api/ingest"
   to = "/.netlify/functions/ingest"
@@ -18,6 +21,7 @@
   to = "/.netlify/functions/chat"
   status = 200
 
+# Client-side routing fallback for the static React build
 [[redirects]]
   from = "/*"
   to = "/index.html"
